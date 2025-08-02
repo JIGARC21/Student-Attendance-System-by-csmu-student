@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Student Attendance System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        
+        .attendance-card {
+            transition: all 0.3s ease;
+        }
+        
+        .attendance-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        
+        .status-present {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+        
+        .status-absent {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+        
+        .status-late {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+        }
+        
+        .status-unmarked {
+            background: linear-gradient(135deg, #6b7280, #4b5563);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-lg border-b-4 border-indigo-500">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <div class="bg-indigo-500 p-3 rounded-xl">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-3xl font-bold text-gray-900">Student Attendance System</h1>
+                        <p class="text-gray-600">Track and manage student attendance efficiently</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <p class="text-sm text-gray-500">Today's Date</p>
+                    <p class="text-lg font-semibold text-gray-900" id="currentDate"></p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Class Selection and Controls -->
+        <div class="bg-white rounded-2xl shadow-xl p-6 mb-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-end">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Select Class</label>
+                    <select id="classSelect" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white">
+                        <option value="grade-10-a">Grade 10-A (Mathematics)</option>
+                        <option value="grade-10-b">Grade 10-B (Science)</option>
+                        <option value="grade-11-a">Grade 11-A (Physics)</option>
+                        <option value="grade-12-a">Grade 12-A (Chemistry)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Select Date</label>
+                    <input type="date" id="dateSelect" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                </div>
+                <div class="flex space-x-3">
+                    <button onclick="markAllPresent()" class="flex-1 bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-xl font-medium transition-colors">
+                        Mark All Present
+                    </button>
+                    <button onclick="saveAttendance()" class="flex-1 bg-indigo-500 hover:bg-indigo-600 text-white px-6 py-3 rounded-xl font-medium transition-colors">
+                        Save Attendance
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Attendance Summary -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <div class="flex items-center">
+                    <div class="bg-blue-100 p-3 rounded-xl">
+                        <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Total Students</p>
+                        <p class="text-2xl font-bold text-gray-900" id="totalStudents">25</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <div class="flex items-center">
+                    <div class="bg-green-100 p-3 rounded-xl">
+                        <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Present</p>
+                        <p class="text-2xl font-bold text-green-600" id="presentCount">0</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <div class="flex items-center">
+                    <div class="bg-red-100 p-3 rounded-xl">
+                        <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Absent</p>
+                        <p class="text-2xl font-bold text-red-600" id="absentCount">0</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <div class="flex items-center">
+                    <div class="bg-yellow-100 p-3 rounded-xl">
+                        <svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Late</p>
+                        <p class="text-2xl font-bold text-yellow-600" id="lateCount">0</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Student List -->
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+            <div class="px-6 py-4 bg-gray-50 border-b border-gray-200">
+                <h2 class="text-xl font-semibold text-gray-900">Student Attendance</h2>
+                <p class="text-sm text-gray-600">Click on status buttons to mark attendance</p>
+            </div>
+            
+            <div class="divide-y divide-gray-200" id="studentList">
+                <!-- Students will be populated here -->
+            </div>
+        </div>
+
+        <!-- Export Options -->
+        <div class="mt-8 bg-white rounded-2xl shadow-xl p-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">Export & Reports</h3>
+            <div class="flex flex-wrap gap-4">
+                <button onclick="exportToCSV()" class="bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-xl font-medium transition-colors flex items-center space-x-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                    <span>Export to CSV</span>
+                </button>
+                <button onclick="generateReport()" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-xl font-medium transition-colors flex items-center space-x-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                    <span>Generate Report</span>
+                </button>
+                <button onclick="viewHistory()" class="bg-purple-500 hover:bg-purple-600 text-white px-6 py-3 rounded-xl font-medium transition-colors flex items-center space-x-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span>View History</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Message -->
+    <div id="successMessage" class="fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-xl shadow-lg transform translate-x-full transition-transform duration-300 z-50">
+        <div class="flex items-center space-x-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+            </svg>
+            <span>Attendance saved successfully!</span>
+        </div>
+    </div>
+
+    <script>
+        // Sample student data
+        const students = [
+            { id: 1, name: "Aarav Sharma", rollNo: "001", email: "aarav.sharma@school.edu" },
+            { id: 2, name: "Ananya Patel", rollNo: "002", email: "ananya.patel@school.edu" },
+            { id: 3, name: "Arjun Singh", rollNo: "003", email: "arjun.singh@school.edu" },
+            { id: 4, name: "Diya Gupta", rollNo: "004", email: "diya.gupta@school.edu" },
+            { id: 5, name: "Ishaan Kumar", rollNo: "005", email: "ishaan.kumar@school.edu" },
+            { id: 6, name: "Kavya Reddy", rollNo: "006", email: "kavya.reddy@school.edu" },
+            { id: 7, name: "Karan Mehta", rollNo: "007", email: "karan.mehta@school.edu" },
+            { id: 8, name: "Meera Joshi", rollNo: "008", email: "meera.joshi@school.edu" },
+            { id: 9, name: "Nikhil Agarwal", rollNo: "009", email: "nikhil.agarwal@school.edu" },
+            { id: 10, name: "Priya Nair", rollNo: "010", email: "priya.nair@school.edu" },
+            { id: 11, name: "Rahul Verma", rollNo: "011", email: "rahul.verma@school.edu" },
+            { id: 12, name: "Riya Bansal", rollNo: "012", email: "riya.bansal@school.edu" },
+            { id: 13, name: "Rohan Kapoor", rollNo: "013", email: "rohan.kapoor@school.edu" },
+            { id: 14, name: "Sanya Malhotra", rollNo: "014", email: "sanya.malhotra@school.edu" },
+            { id: 15, name: "Shivam Tiwari", rollNo: "015", email: "shivam.tiwari@school.edu" },
+            { id: 16, name: "Sneha Rao", rollNo: "016", email: "sneha.rao@school.edu" },
+            { id: 17, name: "Tanvi Saxena", rollNo: "017", email: "tanvi.saxena@school.edu" },
+            { id: 18, name: "Varun Mishra", rollNo: "018", email: "varun.mishra@school.edu" },
+            { id: 19, name: "Vedika Jain", rollNo: "019", email: "vedika.jain@school.edu" },
+            { id: 20, name: "Yash Pandey", rollNo: "020", email: "yash.pandey@school.edu" },
+            { id: 21, name: "Aditi Sinha", rollNo: "021", email: "aditi.sinha@school.edu" },
+            { id: 22, name: "Akash Bhatt", rollNo: "022", email: "akash.bhatt@school.edu" },
+            { id: 23, name: "Divya Chandra", rollNo: "023", email: "divya.chandra@school.edu" },
+            { id: 24, name: "Harsh Agrawal", rollNo: "024", email: "harsh.agrawal@school.edu" },
+            { id: 25, name: "Pooja Desai", rollNo: "025", email: "pooja.desai@school.edu" }
+        ];
+
+        let attendance = {};
+
+        // Initialize the system
+        function init() {
+            // Set current date
+            const today = new Date();
+            document.getElementById('currentDate').textContent = today.toLocaleDateString('en-US', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            
+            // Set date input to today
+            document.getElementById('dateSelect').value = today.toISOString().split('T')[0];
+            
+            // Initialize attendance object
+            students.forEach(student => {
+                attendance[student.id] = 'unmarked';
+            });
+            
+            // Render student list
+            renderStudentList();
+            updateSummary();
+        }
+
+        function renderStudentList() {
+            const studentList = document.getElementById('studentList');
+            studentList.innerHTML = '';
+
+            students.forEach(student => {
+                const studentRow = document.createElement('div');
+                studentRow.className = 'p-6 hover:bg-gray-50 transition-colors';
+                
+                studentRow.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-4">
+                            <div class="w-12 h-12 bg-indigo-100 rounded-full flex items-center justify-center">
+                                <span class="text-indigo-600 font-semibold">${student.rollNo}</span>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-900">${student.name}</h3>
+                                <p class="text-sm text-gray-500">Roll No: ${student.rollNo} • ${student.email}</p>
+                            </div>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button onclick="markAttendance(${student.id}, 'present')" 
+                                    class="px-4 py-2 rounded-lg font-medium transition-all ${attendance[student.id] === 'present' ? 'status-present text-white' : 'bg-gray-100 text-gray-700 hover:bg-green-100 hover:text-green-700'}">
+                                Present
+                            </button>
+                            <button onclick="markAttendance(${student.id}, 'absent')" 
+                                    class="px-4 py-2 rounded-lg font-medium transition-all ${attendance[student.id] === 'absent' ? 'status-absent text-white' : 'bg-gray-100 text-gray-700 hover:bg-red-100 hover:text-red-700'}">
+                                Absent
+                            </button>
+                            <button onclick="markAttendance(${student.id}, 'late')" 
+                                    class="px-4 py-2 rounded-lg font-medium transition-all ${attendance[student.id] === 'late' ? 'status-late text-white' : 'bg-gray-100 text-gray-700 hover:bg-yellow-100 hover:text-yellow-700'}">
+                                Late
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                studentList.appendChild(studentRow);
+            });
+        }
+
+        function markAttendance(studentId, status) {
+            attendance[studentId] = status;
+            renderStudentList();
+            updateSummary();
+        }
+
+        function markAllPresent() {
+            students.forEach(student => {
+                attendance[student.id] = 'present';
+            });
+            renderStudentList();
+            updateSummary();
+        }
+
+        function updateSummary() {
+            const present = Object.values(attendance).filter(status => status === 'present').length;
+            const absent = Object.values(attendance).filter(status => status === 'absent').length;
+            const late = Object.values(attendance).filter(status => status === 'late').length;
+            
+            document.getElementById('presentCount').textContent = present;
+            document.getElementById('absentCount').textContent = absent;
+            document.getElementById('lateCount').textContent = late;
+        }
+
+        function saveAttendance() {
+            // Simulate saving attendance
+            const classSelect = document.getElementById('classSelect').value;
+            const dateSelect = document.getElementById('dateSelect').value;
+            
+            // Show success message
+            const successMessage = document.getElementById('successMessage');
+            successMessage.classList.remove('translate-x-full');
+            
+            setTimeout(() => {
+                successMessage.classList.add('translate-x-full');
+            }, 3000);
+            
+            console.log('Attendance saved:', {
+                class: classSelect,
+                date: dateSelect,
+                attendance: attendance
+            });
+        }
+
+        function exportToCSV() {
+            const classSelect = document.getElementById('classSelect').value;
+            const dateSelect = document.getElementById('dateSelect').value;
+            
+            let csvContent = "Roll No,Name,Email,Status\n";
+            
+            students.forEach(student => {
+                const status = attendance[student.id] || 'unmarked';
+                csvContent += `${student.rollNo},${student.name},${student.email},${status}\n`;
+            });
+            
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `attendance_${classSelect}_${dateSelect}.csv`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+
+        function generateReport() {
+            const present = Object.values(attendance).filter(status => status === 'present').length;
+            const absent = Object.values(attendance).filter(status => status === 'absent').length;
+            const late = Object.values(attendance).filter(status => status === 'late').length;
+            const total = students.length;
+            const percentage = ((present + late) / total * 100).toFixed(1);
+            
+            alert(`Attendance Report\n\nTotal Students: ${total}\nPresent: ${present}\nAbsent: ${absent}\nLate: ${late}\nAttendance Rate: ${percentage}%`);
+        }
+
+        function viewHistory() {
+            alert('Attendance History\n\nThis feature would show historical attendance data for the selected class. In a full implementation, this would display a detailed view of past attendance records with filtering and search capabilities.');
+        }
+
+        // Initialize the system when page loads
+        init();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'968f00eac2873a33',t:'MTc1NDE1MjY4NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
